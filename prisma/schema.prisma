@@ -1,0 +1,106 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Product {
+  id              Int      @id @default(autoincrement())
+  marketplaceName String   @unique
+  accurateCode    String
+  accurateName    String
+  modalPrice      Float    @default(0)
+  minPrice        Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([accurateCode])
+}
+
+model Store {
+  id          Int    @id @default(autoincrement())
+  name        String
+  marketplace String
+
+  @@unique([name, marketplace])
+}
+
+model ShippingPartner {
+  id             Int    @id @default(autoincrement())
+  mpName         String @unique
+  normalizedName String
+}
+
+model Inventory {
+  id           Int      @id @default(autoincrement())
+  accurateCode String   @unique
+  productName  String
+  openingQty   Float    @default(0)
+  openingValue Float    @default(0)
+  stockInQty   Float    @default(0)
+  stockInValue Float    @default(0)
+  soldQty      Float    @default(0)
+  hppPerUnit   Float    @default(0)
+  minSellPrice Float    @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+model Transaction {
+  id              Int      @id @default(autoincrement())
+  date            DateTime?
+  marketplace     String
+  store           String
+  transactionNo   String   @unique
+  paymentDate     String?
+  status          String?
+  itemName        String
+  variantName     String?
+  qty             Float    @default(1)
+  price           Float    @default(0)
+  totalPrice      Float    @default(0)
+  voucher         Float    @default(0)
+  subsidi         Float    @default(0)
+  totalSubsidi    Float    @default(0)
+  shippingMethod  String?
+  shippingCost    Float    @default(0)
+  warehouse       String?
+  totalSales      Float    @default(0)
+  totalSalesNet   Float    @default(0)
+  accurateCode    String?
+  accurateName    String?
+  hpp             Float    @default(0)
+  hppTotal        Float    @default(0)
+  grossProfit     Float    @default(0)
+  gpPercent       Float    @default(0)
+  minPrice        Float    @default(0)
+  packageFee      Float    @default(0)
+  tiktokFeeAmount Float    @default(0)
+  tiktokShipping  Float    @default(0)
+  isPackage       Int      @default(0)
+  isValidGp       Int      @default(1)
+  createdAt       DateTime @default(now())
+
+  @@index([date])
+  @@index([marketplace])
+  @@index([store])
+  @@index([accurateCode])
+}
+
+model UploadLog {
+  id          Int      @id @default(autoincrement())
+  filename    String
+  marketplace String
+  rowsTotal   Int
+  rowsSuccess Int
+  rowsError   Int
+  errorLog    String?
+  uploadedAt  DateTime @default(now())
+}
